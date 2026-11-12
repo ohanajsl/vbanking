@@ -1,0 +1,30 @@
+import { betterAuth } from "better-auth";
+import { expo } from "@better-auth/expo";
+import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+import { db } from "../db/db";
+import { account, session, user, verification } from "../db/auth-schema";
+import "dotenv/config";
+
+export const auth = betterAuth({
+  baseURL: process.env.BETTER_AUTH_URL || "http://localhost:5000",
+  database: drizzleAdapter(db, {
+    provider: "pg",
+    schema: { user, session, account, verification },
+  }),
+  plugins: [expo()],
+  trustedOrigins: [
+    "vbanking://", // expo scheme (native app)
+    "http://192.168.0.118:5000", // API URL (some clients send this as origin)
+    "http://192.168.0.118:8081", // metro bundler / expo web on LAN
+    "http://localhost:5000",
+    "http://localhost:8081",
+    "exp://192.168.0.118:8081", // Expo Go deep link origin
+    "exp://localhost:8081",
+    "http://192.168.1.105:5000",
+    "http://192.168.1.105:8081",
+    "exp://192.168.1.105:8081",
+  ],
+  emailAndPassword: {
+    enabled: true,
+  },
+});
