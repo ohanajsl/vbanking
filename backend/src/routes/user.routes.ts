@@ -9,5 +9,5 @@ userRouter.post("loan-request/:id");
 userRouter.get("repayments/:id");
 userRouter.get("loan-policies");
 userRouter.get("savings:/id");
-userRouter.get("complaints:/id");
+userRouter.post("complaints:/id");
 userRouter.post("file-compliant");
