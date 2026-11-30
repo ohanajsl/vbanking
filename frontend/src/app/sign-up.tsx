@@ -37,7 +37,7 @@ export default function signUp() {
   const handleSubmit = async () => {
     setError("");
     if (!form.name.trim() || !form.email.trim() || !form.password.trim()) {
-      setError("PLease ensure you enter all fields correctly");
+      setError("Please ensure you enter all fields correctly");
       return;
     }
     if (form.password.length < 8) {
@@ -112,7 +112,7 @@ export default function signUp() {
                 className="placeholder:text-gray"
                 textContentType="password"
                 id="pass"
-                placeholder="qwe*^#eY"
+                placeholder="example: qwe*^#eY"
                 keyboardType="default"
                 secureTextEntry={true}
                 value={form.password}

@@ -45,7 +45,7 @@ const Home = () => {
                   className="flex-1"
                   onPress={() => router.navigate("/(tabs)/profile")}
                 >
-                  <Text>Your Personal Details</Text>
+                  <Text>Personal Details</Text>
                 </Button>
                 <Button
                   className="flex-1"
