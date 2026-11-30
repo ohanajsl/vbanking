@@ -1,0 +1,14 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Containerfile
+    image: loan-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - "./backend/.env"
+    volumes:
+      - ./backend/src:/app/src:ro,Z
+    command:
+      ["node", "--watch", "--import", "tsx", "src/index"]
