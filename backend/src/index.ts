@@ -14,9 +14,9 @@ app.all("/api/auth/{*any}", toNodeHandler(auth));
 app.use(json());
 
 app.get("/", (req: Request, res: Response) => {
-  res.send("backend running");
+  res.send("backend online");
 });
 
 app.listen(port, "0.0.0.0", () => {
-  console.log("server up. port:", port);
+  console.log("server up and running. port:", port);
 });
