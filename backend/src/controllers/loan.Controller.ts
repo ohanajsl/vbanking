@@ -2,10 +2,11 @@ import type { Request, Response } from "express"
 import { auth } from "../lib/auth";
 import { fromNodeHeaders } from "better-auth/node";
 import { withUser } from "../db/with-user";
-import { complaints, loanDetails, loanSettings, loanTable, savingsTable } from "../db/schema";
+import { complaints, loanDetails, loanSettings, loanTable, repayments, savingsTable } from "../db/schema";
 import { eq, and, notInArray, sum } from "drizzle-orm"
 import { calculatePayout } from "../lib/payout";
 import { db } from "../db/db";
+import { z } from "zod";
 
 export async function loanAmount(req: Request, res: Response) {
   try {
@@ -43,6 +44,52 @@ export async function allLoans(req: Request, res: Response) {
   } catch (error) {
     console.error("an error occurred", error)
     res.status(500).json({ success: false, message: "failed fetching loans" })
+  }
+}
+
+export async function getRepayments(req: Request, res: Response) {
+  try {
+    const session = await auth.api.getSession({
+      headers: fromNodeHeaders(req.headers)
+    })
+    if (!session?.user?.id) {
+      res.status(401).json({ success: false, message: "you are not signed in" })
+      return
+    }
+
+    const loanId = z.uuid().safeParse(req.params.id)
+    if (!loanId.success) {
+      res.status(400).json({ success: false, message: "invalid loan id" })
+      return
+    }
+
+    const loanRepayments = await withUser(session.user.id, (tx) =>
+      tx.select().from(repayments).where(eq(repayments.loanId, loanId.data))
+    )
+    return res.status(200).json({ success: true, message: "repayments retrieved", data: loanRepayments })
+  } catch (error) {
+    console.error("an error occurred", error)
+    return res.status(500).json({ success: false, message: "failed fetching repayments" })
+  }
+}
+
+export async function getLoanPolicies(req: Request, res: Response) {
+  try {
+    const session = await auth.api.getSession({
+      headers: fromNodeHeaders(req.headers)
+    })
+    if (!session?.user?.id) {
+      res.status(401).json({ success: false, message: "you are not signed in" })
+      return
+    }
+
+    const policies = await withUser(session.user.id, (tx) =>
+      tx.select().from(loanSettings)
+    )
+    return res.status(200).json({ success: true, message: "loan policies retrieved", data: policies })
+  } catch (error) {
+    console.error("an error occurred", error)
+    return res.status(500).json({ success: false, message: "failed fetching loan policies" })
   }
 }
 

@@ -23,7 +23,7 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 app.use((req: Request, res: Response) => {
-  res.status(404).json({ success: false, message: "this route does not exist :/" })
+  res.status(404).json({ success: false, message: "this route does not exist 退" })
 })
 
 app.use(globalErrorHandler)
