@@ -13,8 +13,8 @@ export const auth = betterAuth({
   }),
   plugins: [expo()],
   trustedOrigins: [
-    "vbanking://", // expo scheme (native app)
-    "http://192.168.1.154:8000", // API URL (some clients send this as origin)
+    "vbanking://", // expo scheme 
+    "http://192.168.1.154:8000", // API URL
     "http://192.168.1.154:8081", // metro bundler / expo web on LAN
     "http://localhost:5000",
     "http://localhost:8081",
@@ -27,4 +27,9 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  user: {
+    deleteUser: {
+      enabled: true
+    }
+  }
 });
