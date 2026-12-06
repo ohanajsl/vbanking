@@ -48,7 +48,6 @@ export default function ReusableChart({ data, title }: chartProp) {
           isAnimated
           animationDuration={1300}
           startFillColor="#A7F3D0"
-          adjustToWidth
         />
       </View>
     </View>

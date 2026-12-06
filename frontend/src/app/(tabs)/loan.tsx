@@ -41,13 +41,13 @@ export default function loan() {
           <View className="flex-1">
             <View className="p-5 bg-emerald-50 justify-center pt-10rounded-md">
               <View>
-                <Text className="text-2xl px-5 text-left">Savings</Text>
+                <Text className="text-2xl text-left">Savings</Text>
               </View>
-              <View className="mx-5 px-5 py-6 gap-4 border border-emerald-200 bg-emerald-300 rounded-2xl">
+              <View className="py-6 gap-4 border border-emerald-200 bg-emerald-300 rounded-2xl">
                 <View>
                   <ReusableChart data={barData} title={title} />
                 </View>
-                <View className="flex-row justify-between gap-3">
+                <View className="flex-row justify-between gap-3 px-5">
                   <Text className="flex-1">Your Total Savings: </Text>
                   <View>
                     <Text className="flex-1">K1000</Text>
@@ -63,11 +63,11 @@ export default function loan() {
             </View>
             <View className="p-5 bg-emerald-50 justify-center pt-10">
               <View>
-                <Text className="text-2xl px-5 text-left">Loans</Text>
+                <Text className="text-2xl text-left">Loans</Text>
               </View>
-              <View className="mx-5 px-5 py-6 gap-4 border border-emerald-200 bg-emerald-300 rounded-2xl">
+              <View className="py-6 gap-4 border border-emerald-200 bg-emerald-300 rounded-2xl">
                 <ReusableChart data={barData} title={loan} />
-                <View className="flex-row justify-between gap-3">
+                <View className="flex-row justify-between gap-3 px-5">
                   <Text className="flex-1">Loan Rate: </Text>
                   <View>
                     <Text className="flex-1">K1000</Text>
@@ -85,20 +85,20 @@ export default function loan() {
               <View>
                 <Text className="text-2xl px-5 text-left">Loan Request</Text>
               </View>
-              <View className="mx-5 px-5 py-6 gap-4 border border-emerald-200 bg-emerald-300 rounded-2xl">
-                <View className="flex-row justify-between gap-3">
+              <View className="py-6 gap-4 border border-emerald-200 bg-emerald-300 rounded-2xl">
+                <View className="px-2 flex-row justify-between gap-3">
                   <Text className="flex-1">Loan Request: </Text>
                   <View>
                     <Text className="flex-1">None</Text>
                   </View>
                 </View>
-                <View className="flex-row justify-between gap-3">
+                <View className="px-2 flex-row justify-between gap-3">
                   <Text className="flex-1">Loan Request Status</Text>
                   <View>
                     <Text className="flex-1">No Active Request</Text>
                   </View>
                 </View>
-                <View className="flex-col gap-3">
+                <View className="px-2 flex-col gap-3">
                   <Button onPress={() => setToggle((prev) => !prev)}>
                     <Text>Request Loan</Text>
                   </Button>
