@@ -3,6 +3,7 @@ import { expo } from "@better-auth/expo";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { db } from "../db/db";
 import { account, session, user, verification } from "../db/auth-schema";
+import { admin } from "better-auth/plugins"
 import "dotenv/config";
 
 export const auth = betterAuth({
@@ -11,7 +12,7 @@ export const auth = betterAuth({
     provider: "pg",
     schema: { user, session, account, verification },
   }),
-  plugins: [expo()],
+  plugins: [expo(), admin({ defaultRole: "user" })],
   trustedOrigins: [
     "vbanking://", // expo scheme 
     "http://192.168.1.154:8000", // API URL

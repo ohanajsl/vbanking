@@ -182,7 +182,7 @@ export async function getComplaints(req: Request, res: Response) {
       return
     }
     const complaint = await withUser(session?.user?.id, async (tx) =>
-      await tx.select({ message: complaints.message }).from(complaints).where(and(eq(complaints.userId, session?.user?.id)))
+      await tx.select({ message: complaints.message, complaintStatus: complaints.complaintsStatus }).from(complaints).where(and(eq(complaints.userId, session?.user?.id)))
     )
     res.status(200).json({ success: true, message: "success", data: complaint })
   } catch (error) {

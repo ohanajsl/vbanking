@@ -20,12 +20,11 @@ const currentUserId = sql`(select auth.jwt() ->> 'sub')`;
 
 // True when the current user has the admin role
 const isAdmin = sql`exists (
-  select 1 from user_role
-  where user_role.user_id = ${currentUserId}
-    and user_role.role = 'admin'
+  select 1 from "user"
+  where "user".id = ${currentUserId}
+    and "user".role = 'admin'
 )`;
 
-export const role = pgEnum("role", ["admin", "user"]);
 export const loanStatus = pgEnum("loan_status", [
   "active",
   "paid_off",
@@ -53,27 +52,6 @@ export const complaintStatus = pgEnum("complaint_status", [
   "rejected",
   "none",
 ]);
-
-
-export const Roles = pgTable(
-  "user_role",
-  {
-    role: role("role").default("user").notNull(),
-    userId: text("user_id")
-      .primaryKey()
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-  },
-  (t) => [
-    // Users see only their own row. Do NOT add isAdmin here: isAdmin reads
-    // this table, so it would recurse. Role changes/listing use the server.
-    pgPolicy("user_role_select_own", {
-      for: "select",
-      to: authenticatedRole,
-      using: sql`${t.userId} = ${currentUserId}`,
-    }),
-  ],
-);
 
 export const loanTable = pgTable(
   "loans",
@@ -298,7 +276,6 @@ export const complaints = pgTable(
 export const relations = defineRelations(
   {
     user,
-    Roles,
     loanTable,
     loanDetails,
     savingsTable,
@@ -307,12 +284,6 @@ export const relations = defineRelations(
     complaints,
   },
   (r) => ({
-    Roles: {
-      user: r.one.user({
-        from: r.Roles.userId,
-        to: r.user.id,
-      }),
-    },
     loanTable: {
       user: r.one.user({
         from: r.loanTable.userId,
@@ -362,14 +333,9 @@ export const relations = defineRelations(
         to: r.savingsTable.userId,
       }),
       loanTable: r.many.loanTable(),
-      Roles: r.one.Roles({
-        from: r.user.id,
-        to: r.Roles.userId,
-      }),
     },
   }),
 );
 
 //export all
 export * from "./auth-schema";
-export * from "./schema";
