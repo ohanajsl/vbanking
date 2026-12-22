@@ -22,7 +22,6 @@ export const auth = betterAuth({
     "exp://192.168.1.154:8081", // Expo Go deep link origin
     "exp://localhost:8081",
     "http://192.168.1.154:5000",
-    "http://192.168.1.154:8081",
     "exp://192.168.1.154:8081",
   ],
   emailAndPassword: {

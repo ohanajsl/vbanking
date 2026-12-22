@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 export const loanRequestSchema = z.object({
-  amount: z.number("only numbers are allowed").min(100, "at least 100 or more").max(100000, "large amount please reduce")
+  amount: z.coerce.number("only numbers are allowed").min(100, "at least 100 or more").positive("only positive numbers are allowed").max(100000, "large amount please reduce")
 })
 
 export const createComplaintSchema = z.object({
@@ -14,5 +14,5 @@ export const passwordSchema = z.object({
 })
 
 export const deleteAccountSchema = z.object({
-  password: z.string().min(1, "Password is required")
+  password: z.string().min(1, "Password is required").trim()
 })

@@ -5,17 +5,24 @@ import express, {
   type Request,
   type Response,
 } from "express";
+import cors from "cors"
 import { auth } from "./lib/auth";
 import { toNodeHandler } from "better-auth/node";
 import { globalErrorHandler } from "./middleware/errorHandler";
 import { userRouter } from "./routes/user.routes";
 import { authRouter } from "./routes/auth.routes";
+import userStatus from "./middleware/userStatus";
 
 const app: Express = express();
 const port = Number(process.env.PORT) || 8000;
+app.use(cors({
+  origin: ["http://localhost:8081", "http://192.168.1.154:8081"],
+  credentials: true,
+}))
 app.all("/api/auth/{*any}", toNodeHandler(auth));
 app.use(json());
-app.use("/api", userRouter)
+app.use(userStatus)
+app.use("/api/main", userRouter)
 app.use("/api/account", authRouter)
 
 app.get("/", (req: Request, res: Response) => {

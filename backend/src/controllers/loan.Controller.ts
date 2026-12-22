@@ -2,8 +2,8 @@ import type { Request, Response } from "express"
 import { auth } from "../lib/auth";
 import { fromNodeHeaders } from "better-auth/node";
 import { withUser } from "../db/with-user";
-import { complaints, loanDetails, loanSettings, loanTable, repayments, savingsTable } from "../db/schema";
-import { eq, and, notInArray, sum } from "drizzle-orm"
+import { complaints, loanSettings, loanTable, repayments, savingsTable, loanRequests } from "../db/schema";
+import { eq, and, sum, inArray } from "drizzle-orm"
 import { calculatePayout } from "../lib/payout";
 import { db } from "../db/db";
 import { z } from "zod";
@@ -17,7 +17,7 @@ export async function loanAmount(req: Request, res: Response) {
       res.status(401).json({ success: false, message: "you are not signed in" })
       return
     }
-    const [loan] = await withUser(session.user.id, (tx) => tx.select().from(loanTable).where(and(eq(loanTable.userId, session.user.id), notInArray(loanTable.loanStatus, ["paid_off", "cancelled"]))).limit(1))
+    const [loan] = await withUser(session.user.id, (tx) => tx.select().from(loanTable).where(and(eq(loanTable.userId, session.user.id), inArray(loanTable.loanStatus, ["active", "defaulted", "overdue"]))).limit(1))
     if (!loan) {
       res.status(404).json({ success: false, message: "no loan found" })
       return
@@ -59,7 +59,7 @@ export async function getRepayments(req: Request, res: Response) {
 
     const loanId = z.uuid().safeParse(req.params.id)
     if (!loanId.success) {
-      res.status(400).json({ success: false, message: "invalid loan id" })
+      res.status(400).json({ success: false, message: "loan id maybe malformed or not of the format", error: loanId.error.issues })
       return
     }
 
@@ -102,38 +102,53 @@ export async function newLoanRequest(req: Request, res: Response) {
       res.status(401).json({ success: false, message: "you are not signed in" })
       return
     }
-    const amount = Number(req.body?.amount)
-    if (!Number.isFinite(amount) || amount <= 0) {
-      res.status(400).json({ success: false, message: "loan amount request be a positive number" })
-      return
+    const amount = z.coerce.number("invalid input only numbers are allowed").min(1, "amount cannot be empty, at least 1").positive("only positive values are allowed").safeParse(req.body?.amount)
+    if (!amount.success) {
+      return res.status(400).json({
+        success: false,
+        message: "loan amount maybe malformed or in an invalid format, only numbers are allowed",
+        errors: amount.error.issues
+      })
     }
     const loanRequest = await withUser(session.user.id, async (tx) => {
-      const [setting] = await tx.select().from(loanSettings).limit(1)
-      if (!setting) {
-        throw new Error("loan setting missing")
-      }
-      const [loan] = await tx.insert(loanTable).values({
-        principal: amount.toFixed(2),
-        balance: amount.toFixed(2),
+      const [requestAmount] = await tx.insert(loanRequests).values({
         userId: session.user.id,
-        loanSettingsId: setting.loanSettingId,
-        rollOverRate: setting.rollOverRate
-      }).returning()
-      if (!loan) {
-        throw new Error("loan was not created");
-      }
-
-      await tx.insert(loanDetails).values({
-        loanDetailsId: loan?.loanId,
+        amount: amount.data.toFixed(2),
         loanRequestStatus: "pending"
-      })
-
-      return loan
+      }).returning()
+      return requestAmount
     })
     return res.status(201).json({ success: true, message: "loan request created", data: loanRequest })
   } catch (error) {
     console.error("an error occurred", error)
     res.status(500).json({ success: false, message: "failed making loan request" })
+  }
+}
+
+export async function cancelLoanRequest(req: Request, res: Response) {
+  try {
+    const session = await auth.api.getSession({
+      headers: fromNodeHeaders(req.headers)
+    })
+    if (!session?.user?.id) {
+      res.status(401).json({ success: false, message: "you are not signed in" })
+      return
+    }
+    const cancelLoan = await withUser(session.user.id, async (tx) => {
+      const cancelRequest = await tx.update(loanRequests).set({
+        loanRequestStatus: "cancelled"
+      }).where(and(eq(loanRequests.userId, session.user.id), eq(loanRequests.loanRequestStatus, "pending"))).returning()
+      return cancelRequest
+    })
+    if (cancelLoan.length === 0) {
+      res.status(404).json({ success: false, message: "loan request was not found" })
+      return
+    }
+    return res.status(200).json({ success: true, message: "loan successfully cancelled", data: cancelLoan })
+  } catch (error) {
+    console.error("something went wrong", error)
+    res.status(500).json({ success: false, message: "failed to cancel loan" })
+
   }
 }
 
@@ -253,7 +268,7 @@ export async function signOut(req: Request, res: Response) {
     })
     const cookies = headers.getSetCookie()
     if (cookies.length > 0) {
-      res.setHeader("Set-Cookies", cookies)
+      res.setHeader("Set-Cookie", cookies)
     }
     return res.status(200).json({ success: true, message: "signed out" })
   } catch (error) {

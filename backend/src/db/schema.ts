@@ -1,4 +1,5 @@
 import {
+  date,
   index,
   pgEnum,
   pgPolicy,
@@ -13,9 +14,8 @@ import { authenticatedRole } from "drizzle-orm/supabase";
 import { user } from "./auth-schema";
 import { defineRelations, sql } from "drizzle-orm";
 
-//rls setup
 
-// The app user's id for this transaction (NULL if unset)
+// The app user's id for this transaction 
 const currentUserId = sql`(select auth.jwt() ->> 'sub')`;
 
 // True when the current user has the admin role
@@ -25,18 +25,20 @@ const isAdmin = sql`exists (
     and "user".role = 'admin'
 )`;
 
+// Enums 
 export const loanStatus = pgEnum("loan_status", [
   "active",
   "paid_off",
   "overdue",
-  "cancelled",
-  "none",
+  "no active loan",
+  "defaulted",
 ]);
 export const loanRequestStatus = pgEnum("loan_request_status", [
   "approved",
   "rejected",
   "pending",
-  "none",
+  "no active request",
+  "cancelled",
 ]);
 
 export const repaymentStatus = pgEnum("repayments_status", [
@@ -50,21 +52,21 @@ export const complaintStatus = pgEnum("complaint_status", [
   "pending",
   "resolved",
   "rejected",
-  "none",
+  "no active complaint",
 ]);
 
 export const loanTable = pgTable(
   "loans",
   {
     loanId: uuid("loan_id").defaultRandom().primaryKey(),
-    loanStatus: loanStatus("loan_status").default("none").notNull(),
+    loanStatus: loanStatus("loan_status").default("no active loan").notNull(),
     principal: numeric("principal", { precision: 12, scale: 2 }).notNull(),
     balance: numeric("balance", { precision: 12, scale: 2 }).notNull(),
     loanSettingsId: uuid("loanSettings_Id")
       .notNull()
       .references(() => loanSettings.loanSettingId, { onDelete: "restrict" }),
-    appliedAt: timestamp("applied_at").defaultNow().notNull(),
     givenAt: timestamp("given_at"),
+    dueDate: timestamp("due_date"),
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),
@@ -74,23 +76,24 @@ export const loanTable = pgTable(
     }).notNull(),
   },
   (t) => [
+    // One open loan per user
     uniqueIndex("one_loan_per_user")
       .on(t.userId)
-      .where(sql`${t.loanStatus} not in ('paid_off', 'cancelled')`),
+      .where(sql`${t.loanStatus} in ('active', 'defaulted', 'overdue')`),
     index("loans_user_id_idx").on(t.userId),
 
-    // Everyone signed in can see all loans (your "see others' requests" rule)
+    // Everyone signed in can see all loans
     pgPolicy("loans_select_all", {
       for: "select",
       to: authenticatedRole,
       using: sql`true`,
     }),
-    // A user can only create a loan for themselves, as a fresh request
+
     pgPolicy("loans_insert_own", {
       for: "insert",
       to: authenticatedRole,
       withCheck: sql`${t.userId} = ${currentUserId}
-        and ${t.loanStatus} = 'none'
+        and ${t.loanStatus} = 'no active loan'
         and ${t.givenAt} is null`,
     }),
     // Only admins can change loans. No delete policy, so deletes are denied.
@@ -103,40 +106,32 @@ export const loanTable = pgTable(
   ],
 );
 
-export const loanDetails = pgTable(
-  "loan_details",
+export const loanRequests = pgTable(
+  "loan_requests",
   {
-    loanDetailsId: uuid("loan_id")
-      .primaryKey()
-      .references(() => loanTable.loanId, { onDelete: "cascade" }),
+    id: uuid("id").defaultRandom().primaryKey(),
+    appliedAt: timestamp("applied_at").defaultNow(),
+    userId: text("userId")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    amount: numeric("amount", { precision: 12, scale: 2 })
+      .default("0.00")
+      .notNull(),
     loanRequestStatus: loanRequestStatus("loan_request_status")
-      .default("none")
+      .default("no active request")
       .notNull(),
   },
-  () => [
-    pgPolicy("loan_details_select_all", {
-      for: "select",
-      to: authenticatedRole,
-      using: sql`true`,
-    }),
-    // Insert only for your own loan, and only as none/pending
-    pgPolicy("loan_details_insert_own", {
+  (t) => [
+    // Only one pending request per user
+    uniqueIndex("one_loan_request_per_user")
+      .on(t.userId)
+      .where(sql`${t.loanRequestStatus} = 'pending'`),
+
+    // A user can only insert a request for themselves
+    pgPolicy("loan_requests_insert_own", {
       for: "insert",
       to: authenticatedRole,
-      withCheck: sql`
-        exists (
-          select 1 from loans
-          where loans.loan_id = loan_details.loan_id
-            and loans.user_id = ${currentUserId}
-        )
-        and loan_details.loan_request_status in ('none', 'pending')
-      `,
-    }),
-    pgPolicy("loan_details_update_admin", {
-      for: "update",
-      to: authenticatedRole,
-      using: isAdmin,
-      withCheck: isAdmin,
+      withCheck: sql`${t.userId} = ${currentUserId}`,
     }),
   ],
 );
@@ -221,6 +216,9 @@ export const savingsTable = pgTable(
       .notNull()
       .unique()
       .references(() => user.id, { onDelete: "cascade" }),
+    // The column in the DB is literally named "createdAt" (camelCase)
+    createdAt: date("createdAt").defaultNow().notNull(),
+    payout: numeric("payout", { precision: 12, scale: 2 }).default("0.00"),
   },
   (t) => [
     // Read-only for users. Balance changes go through trusted server code.
@@ -242,11 +240,15 @@ export const complaints = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     complaintsStatus: complaintStatus("complaint_status")
-      .default("none")
+      .default("no active complaint")
       .notNull(),
   },
   (t) => [
     index("complaints_user_id_idx").on(t.userId),
+    // Only one pending complaint per user
+    uniqueIndex("one_complaint_per_user")
+      .on(t.userId)
+      .where(sql`${t.complaintsStatus} = 'pending'`),
 
     pgPolicy("complaints_select_own_or_admin", {
       for: "select",
@@ -259,7 +261,7 @@ export const complaints = pgTable(
       to: authenticatedRole,
       withCheck: sql`${t.userId} = ${currentUserId}
         and ${t.response} is null
-        and ${t.complaintsStatus} in ('none', 'pending')`,
+        and ${t.complaintsStatus} in ('no active complaint', 'pending')`,
     }),
     // Only admins respond to or change complaints
     pgPolicy("complaints_update_admin", {
@@ -277,7 +279,7 @@ export const relations = defineRelations(
   {
     user,
     loanTable,
-    loanDetails,
+    loanRequests,
     savingsTable,
     loanSettings,
     repayments,
@@ -294,15 +296,11 @@ export const relations = defineRelations(
         from: r.loanTable.loanSettingsId,
         to: r.loanSettings.loanSettingId,
       }),
-      loanDetails: r.one.loanDetails({
-        from: r.loanTable.loanId,
-        to: r.loanDetails.loanDetailsId,
-      }),
     },
-    loanDetails: {
-      loanTable: r.one.loanTable({
-        from: r.loanDetails.loanDetailsId,
-        to: r.loanTable.loanId,
+    loanRequests: {
+      user: r.one.user({
+        from: r.loanRequests.userId,
+        to: r.user.id,
       }),
     },
     savingsTable: {
@@ -333,6 +331,7 @@ export const relations = defineRelations(
         to: r.savingsTable.userId,
       }),
       loanTable: r.many.loanTable(),
+      loanRequests: r.many.loanRequests(),
     },
   }),
 );
