@@ -1,6 +1,7 @@
 import { View } from "react-native";
 import React from "react";
 import { Tabs } from "expo-router";
+import { THEME } from "@/lib/theme";
 import {
   FileClock,
   HandCoins,
@@ -10,18 +11,21 @@ import {
 } from "lucide-react-native";
 
 export default function TabsLayout() {
+  const colors = THEME.light;
+  const hsl = (value: string) => `hsl(${value})`;
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarHideOnKeyboard: true,
-        tabBarActiveTintColor: "#065F46",
-        tabBarInactiveTintColor: "#475569",
+        tabBarActiveTintColor: hsl(colors.foreground),
+        tabBarInactiveTintColor: hsl(colors.mutedForeground),
         tabBarStyle: {
-          backgroundColor: "#ECFDF5",
+          backgroundColor: hsl(colors.background),
           paddingTop: 10,
           paddingBottom: 10,
-          borderColor: "#A7F3D0",
+          borderColor: hsl(colors.border),
           height: 64,
           position: "absolute",
           right: 20,
@@ -43,10 +47,13 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size, focused }) => (
             <View
               className={
-                focused ? "rounded-full bg-emerald-200 px-4 py-1" : "px-4 py-1"
+                focused ? "rounded-full bg-primary px-4 py-1" : "px-4 py-1"
               }
             >
-              <Home size={size} color={color} />
+              <Home
+                size={size}
+                color={focused ? hsl(colors.primaryForeground) : color}
+              />
             </View>
           ),
         }}
@@ -58,10 +65,13 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size, focused }) => (
             <View
               className={
-                focused ? "rounded-full bg-emerald-200 px-4 py-1" : "px-4 py-1"
+                focused ? "rounded-full bg-primary px-4 py-1" : "px-4 py-1"
               }
             >
-              <HandCoins size={size} color={color} />
+              <HandCoins
+                size={size}
+                color={focused ? hsl(colors.primaryForeground) : color}
+              />
             </View>
           ),
         }}
@@ -73,10 +83,13 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size, focused }) => (
             <View
               className={
-                focused ? "rounded-full bg-emerald-200 px-4 py-1" : "px-4 py-1"
+                focused ? "rounded-full bg-primary px-4 py-1" : "px-4 py-1"
               }
             >
-              <FileClock size={size} color={color} />
+              <FileClock
+                size={size}
+                color={focused ? hsl(colors.primaryForeground) : color}
+              />
             </View>
           ),
         }}
@@ -88,10 +101,13 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size, focused }) => (
             <View
               className={
-                focused ? "rounded-full bg-emerald-200 px-4 py-1" : "px-4 py-1"
+                focused ? "rounded-full bg-primary px-4 py-1" : "px-4 py-1"
               }
             >
-              <User size={size} color={color} />
+              <User
+                size={size}
+                color={focused ? hsl(colors.primaryForeground) : color}
+              />
             </View>
           ),
         }}
@@ -103,10 +119,13 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size, focused }) => (
             <View
               className={
-                focused ? "rounded-full bg-emerald-200 px-4 py-1" : "px-4 py-1"
+                focused ? "rounded-full bg-primary px-4 py-1" : "px-4 py-1"
               }
             >
-              <SquarePen size={size} color={color} />
+              <SquarePen
+                size={size}
+                color={focused ? hsl(colors.primaryForeground) : color}
+              />
             </View>
           ),
         }}

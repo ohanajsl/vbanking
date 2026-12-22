@@ -18,10 +18,10 @@ export default function loan() {
 
   const barData = [
     { value: 250, label: "M" },
-    { value: 500, label: "T", frontColor: "#12ff81" },
-    { value: 745, label: "W", frontColor: "#77d583" },
+    { value: 500, label: "T" },
+    { value: 745, label: "W" },
     { value: 320, label: "T" },
-    { value: 600, label: "F", frontColor: "#1dce9c" },
+    { value: 600, label: "F" },
     { value: 256, label: "S" },
     { value: 300, label: "S" },
   ];
@@ -29,7 +29,7 @@ export default function loan() {
   const loan = "Loan amount";
 
   return (
-    <SafeAreaView className="flex-1 bg-emerald-200">
+    <SafeAreaView className="flex-1 bg-background">
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "height" : "padding"}
@@ -39,11 +39,11 @@ export default function loan() {
           contentContainerStyle={{ flexGrow: 1, paddingBottom: 84 }}
         >
           <View className="flex-1">
-            <View className="p-5 bg-emerald-50 justify-center pt-10rounded-md">
+            <View className="p-5 bg-background justify-center pt-10rounded-md">
               <View>
                 <Text className="text-2xl text-left">Savings</Text>
               </View>
-              <View className="py-6 gap-4 border border-emerald-200 bg-emerald-300 rounded-2xl">
+              <View className="py-6 gap-4 border border-border bg-secondary rounded-2xl">
                 <View>
                   <ReusableChart data={barData} title={title} />
                 </View>
@@ -55,17 +55,17 @@ export default function loan() {
                 </View>
                 <View className="flex-col justify-center items-center gap-3">
                   <Text>Expected Payout</Text>
-                  <View className="w-64 py-3 bg-emerald-50 justify-center items-center rounded-3xl">
+                  <View className="w-64 py-3 bg-card justify-center items-center rounded-3xl">
                     <Text>k1000</Text>
                   </View>
                 </View>
               </View>
             </View>
-            <View className="p-5 bg-emerald-50 justify-center pt-10">
+            <View className="p-5 bg-background justify-center pt-10">
               <View>
                 <Text className="text-2xl text-left">Loans</Text>
               </View>
-              <View className="py-6 gap-4 border border-emerald-200 bg-emerald-300 rounded-2xl">
+              <View className="py-6 gap-4 border border-border bg-secondary rounded-2xl">
                 <ReusableChart data={barData} title={loan} />
                 <View className="flex-row justify-between gap-3 px-5">
                   <Text className="flex-1">Loan Rate: </Text>
@@ -75,17 +75,17 @@ export default function loan() {
                 </View>
                 <View className="flex-col justify-center items-center gap-3">
                   <Text className="flex-1">Your Current Loan: </Text>
-                  <View className="bg-emerald-50 justify-center items-center w-64 py-4 rounded-3xl">
+                  <View className="bg-card justify-center items-center w-64 py-4 rounded-3xl">
                     <Text>K1000</Text>
                   </View>
                 </View>
               </View>
             </View>
-            <View className="p-5 bg-emerald-50 justify-center pt-10">
+            <View className="p-5 bg-background justify-center pt-10">
               <View>
                 <Text className="text-2xl px-5 text-left">Loan Request</Text>
               </View>
-              <View className="py-6 gap-4 border border-emerald-200 bg-emerald-300 rounded-2xl">
+              <View className="py-6 gap-4 border border-border bg-secondary rounded-2xl">
                 <View className="px-2 flex-row justify-between gap-3">
                   <Text className="flex-1">Loan Request: </Text>
                   <View>
@@ -100,7 +100,7 @@ export default function loan() {
                 </View>
                 <View className="px-2 flex-col gap-3">
                   <Button onPress={() => setToggle((prev) => !prev)}>
-                    <Text>Request Loan</Text>
+                    <Text className="text-primary-foreground">Request Loan</Text>
                   </Button>
                   {toggle && (
                     <View className="flex-col gap-3">
@@ -109,8 +109,8 @@ export default function loan() {
                         keyboardType="numeric"
                         placeholder="Enter amount to request"
                       />
-                      <Button className="bg-white">
-                        <Text>Submit Request</Text>
+                      <Button className="bg-primary">
+                        <Text className="text-primary-foreground">Submit Request</Text>
                       </Button>
                     </View>
                   )}

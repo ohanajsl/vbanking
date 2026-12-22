@@ -60,7 +60,7 @@ export default function signUp() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-emerald-200">
+    <SafeAreaView className="flex-1 bg-background">
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "android" ? "padding" : "height"}
@@ -72,11 +72,11 @@ export default function signUp() {
               style={{ width: 200, height: 200 }}
             />
           </View>
-          <Card className="w-full max-w-sm bg-emerald-400">
+          <Card className="w-full max-w-sm bg-card">
             <CardHeader>
-              <CardTitle>Sign In</CardTitle>
-              <CardDescription className="text-white">
-                log back into your account
+              <CardTitle><Text>Sign In</Text></CardTitle>
+              <CardDescription>
+                <Text>log back into your account</Text>
               </CardDescription>
             </CardHeader>
             <CardContent className="gap-4">
@@ -104,7 +104,9 @@ export default function signUp() {
                 disabled={loading}
                 onPress={handleSubmit}
               >
-                <Text>{loading ? "Loading..." : "Log in"}</Text>
+                <Text className="text-primary-foreground">
+                  {loading ? "Loading..." : "Log in"}
+                </Text>
               </Button>
               <Button
                 className="w-full"
@@ -112,14 +114,14 @@ export default function signUp() {
                 variant="ghost"
                 onPress={() => router.replace("/sign-up")}
               >
-                <Text>Sign up instead</Text>
+                <Text className="text-foreground">Sign up instead</Text>
               </Button>
-              {error && (
+              {error ? (
                 <View className="flex-row justify-center items-center gap-2">
                   <CircleAlert size={15} color="red" />
-                  <Text className="text-white text-center">{error}</Text>
+                  <Text className="text-destructive text-center">{error}</Text>
                 </View>
-              )}
+              ) : null}
             </CardFooter>
           </Card>
         </View>

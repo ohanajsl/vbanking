@@ -4,66 +4,66 @@
 
 @layer base {
   :root {
-    --background: 137 40% 97%;
-    --foreground: 200 19% 14%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
     --card: 0 0% 100%;
-    --card-foreground: 200 19% 14%;
+    --card-foreground: 0 0% 0%;
     --popover: 0 0% 100%;
-    --popover-foreground: 200 19% 14%;
-    --primary: 137 59% 73%;
-    --primary-foreground: 200 19% 12%;
-    --secondary: 137 30% 94%;
-    --secondary-foreground: 200 19% 18%;
-    --muted: 137 25% 94%;
-    --muted-foreground: 200 10% 38%;
-    --accent: 137 61% 92%;
-    --accent-foreground: 140 45% 20%;
+    --popover-foreground: 0 0% 0%;
+    --primary: 0 0% 0%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 0 0% 92%;
+    --accent-foreground: 0 0% 0%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 137 25% 85%;
-    --input: 137 25% 85%;
-    --ring: 137 50% 55%;
+    --border: 0 0% 86%;
+    --input: 0 0% 86%;
+    --ring: 0 0% 30%;
     --radius: 0.625rem;
-    --chart-1: 137 50% 50%;
-    --chart-2: 160 55% 42%;
-    --chart-3: 200 19% 28%;
-    --chart-4: 137 59% 73%;
-    --chart-5: 100 45% 55%;
+    --chart-1: 0 0% 0%;
+    --chart-2: 0 0% 25%;
+    --chart-3: 0 0% 50%;
+    --chart-4: 0 0% 70%;
+    --chart-5: 0 0% 85%;
   }
 
   .dark:root {
-    --background: 160 10% 6%;
-    --foreground: 137 25% 95%;
-    --card: 160 10% 9%;
-    --card-foreground: 137 25% 95%;
-    --popover: 160 10% 9%;
-    --popover-foreground: 137 25% 95%;
-    --primary: 137 59% 68%;
-    --primary-foreground: 160 20% 8%;
-    --secondary: 160 8% 14%;
-    --secondary-foreground: 137 25% 95%;
-    --muted: 160 8% 14%;
-    --muted-foreground: 140 8% 65%;
-    --accent: 137 25% 16%;
-    --accent-foreground: 137 59% 78%;
-    --destructive: 0 65% 55%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 160 8% 18%;
-    --input: 160 8% 18%;
-    --ring: 137 50% 55%;
-    --chart-1: 137 59% 68%;
-    --chart-2: 160 55% 50%;
-    --chart-3: 200 30% 55%;
-    --chart-4: 100 45% 60%;
-    --chart-5: 120 40% 45%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
+    --primary: 0 0% 0%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 0 0% 92%;
+    --accent-foreground: 0 0% 0%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 86%;
+    --input: 0 0% 86%;
+    --ring: 0 0% 30%;
+    --chart-1: 0 0% 0%;
+    --chart-2: 0 0% 25%;
+    --chart-3: 0 0% 50%;
+    --chart-4: 0 0% 70%;
+    --chart-5: 0 0% 85%;
   }
 }
 
 @layer utilities {
   .safe-bg {
-    @apply flex-1 bg-emerald-100;
+    @apply flex-1 bg-background;
   }
-  .green-bg {
-    @apply bg-emerald-200;
+  .neutral-bg {
+    @apply bg-secondary;
   }
 }

@@ -10,7 +10,7 @@ export default function complaints() {
   const { data: session } = authClient.useSession();
 
   return (
-    <SafeAreaView className="flex-1 bg-emerald-200">
+    <SafeAreaView className="flex-1 bg-background">
       <KeyboardAvoidingView className="flex-1">
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -31,7 +31,7 @@ export default function complaints() {
                 />
                 <View>
                   <Button className="lg:max-w-md">
-                    <Text>Submit</Text>
+                    <Text className="text-primary-foreground">Submit</Text>
                   </Button>
                 </View>
               </View>

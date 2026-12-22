@@ -66,7 +66,7 @@ export default function signUp() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-emerald-200">
+    <SafeAreaView className="flex-1 bg-background">
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "android" ? "padding" : "height"}
@@ -78,11 +78,11 @@ export default function signUp() {
               style={{ width: 200, height: 200 }}
             />
           </View>
-          <Card className="w-full max-w-sm bg-emerald-400">
+          <Card className="w-full max-w-sm bg-card">
             <CardHeader>
-              <CardTitle>Sign Up</CardTitle>
-              <CardDescription className="text-white">
-                create an account
+              <CardTitle><Text>Sign Up</Text></CardTitle>
+              <CardDescription>
+                <Text>create an account</Text>
               </CardDescription>
             </CardHeader>
             <CardContent className="gap-4">
@@ -112,7 +112,7 @@ export default function signUp() {
                 className="placeholder:text-gray"
                 textContentType="password"
                 id="pass"
-                placeholder="example: qwe*^#eY"
+                placeholder="example: qwe*#eY"
                 keyboardType="default"
                 secureTextEntry={true}
                 value={form.password}
@@ -125,7 +125,9 @@ export default function signUp() {
                 onPress={handleSubmit}
                 disabled={loading}
               >
-                <Text>{loading ? "Loading..." : "Submit"}</Text>
+                <Text className="text-primary-foreground">
+                  {loading ? "Loading..." : "Submit"}
+                </Text>
               </Button>
               <Button
                 className="w-full"
@@ -133,14 +135,14 @@ export default function signUp() {
                 disabled={loading}
                 onPress={() => router.replace("/sign-in")}
               >
-                <Text>Sign in instead</Text>
+                <Text className="text-foreground">Sign in instead</Text>
               </Button>
-              {error && (
+              {error ? (
                 <View className="flex-row justify-center items-center gap-2">
                   <CircleAlert size={15} color="red" />
-                  <Text className="text-white text-center">{error}</Text>
+                  <Text className="text-destructive text-center">{error}</Text>
                 </View>
-              )}
+              ) : null}
             </CardFooter>
           </Card>
         </View>

@@ -6,14 +6,14 @@
     "orientation": "portrait",
     "icon": "./assets/images/credit-card-icon.png",
     "scheme": "vbanking",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/images/credit-card-icon.png",
-      "backgroundColor": "#DEF7E5"
+      "backgroundColor": "#FFFFFF"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#DEF7E5",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/credit-card-android-icon.png"
       },
       "predictiveBackGestureEnabled": false
@@ -28,7 +28,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#DEF7E5",
+          "backgroundColor": "#FFFFFF",
           "image": "./assets/images/splash-screen.png",
           "imageWidth": 320,
           "resizeMode": "contain"
