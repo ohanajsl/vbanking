@@ -16,6 +16,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { CircleAlert } from "lucide-react-native";
+import { notifyRateLimitError } from "@/lib/rate-limit";
 
 export default function signUp() {
   const [loading, setLoading] = useState(false);
@@ -53,13 +54,42 @@ export default function signUp() {
       });
 
       if (error) {
-        setError(error.message ?? "Something went wrong. Please try again.");
+        if (!notifyRateLimitError(error)) {
+          setError(error.message ?? "Something went wrong. Please try again.");
+        }
         return;
       }
       router.replace("/(tabs)");
     } catch (e) {
       console.error("something went wrong", e);
-      setError("Unable to create your account. Please try again.");
+      if (!notifyRateLimitError(e)) {
+        setError("Unable to create your account. Please try again.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleSignUp = async () => {
+    try {
+      setError("");
+      setLoading(true);
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/(tabs)",
+      });
+      if (error) {
+        if (!notifyRateLimitError(error)) {
+          setError(error.message ?? "Google sign-up failed. Please try again.");
+        }
+        return;
+      }
+      router.replace("/(tabs)");
+    } catch (e) {
+      console.error("Google sign-up failed", e);
+      if (!notifyRateLimitError(e)) {
+        setError("Unable to create an account with Google. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -120,6 +150,21 @@ export default function signUp() {
               />
             </CardContent>
             <CardFooter className="flex-col justify-center gap-3">
+              <Button
+                className="w-full"
+                variant="outline"
+                disabled={loading}
+                onPress={handleGoogleSignUp}
+              >
+                <Text className="text-foreground">
+                  {loading ? "Please wait..." : "Continue with Google"}
+                </Text>
+              </Button>
+              <View className="w-full flex-row items-center gap-3">
+                <View className="h-px flex-1 bg-border" />
+                <Text className="text-xs text-muted-foreground">OR</Text>
+                <View className="h-px flex-1 bg-border" />
+              </View>
               <Button
                 className="w-full"
                 onPress={handleSubmit}

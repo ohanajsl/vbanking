@@ -1,15 +1,10 @@
 import { createAuthClient } from "better-auth/react";
 import { expoClient } from "@better-auth/expo/client";
 import * as SecureStore from "expo-secure-store";
-import { Platform } from "react-native";
-
-const baseURL =
-  Platform.OS === "web" && __DEV__
-    ? "http://localhost:8000"
-    : process.env.EXPO_PUBLIC_API_URL || "http://localhost:8000";
+import { API_BASE_URL } from "@/lib/api-url";
 
 export const authClient = createAuthClient({
-  baseURL,
+  baseURL: API_BASE_URL,
   plugins: [
     expoClient({
       scheme: "vbanking",

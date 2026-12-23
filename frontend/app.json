@@ -20,7 +20,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png",
+      "favicon": "./assets/images/credit-card-icon.png",
       "bundler": "metro"
     },
     "plugins": [
