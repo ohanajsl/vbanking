@@ -3,8 +3,6 @@ import { db } from "./db";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-// Runs `run` as the signed-in user, so RLS policies apply.
-// userId comes from your verified Better Auth session
 export async function withUser<T>(userId: string, run: (tx: Tx) => Promise<T>) {
   const claims = JSON.stringify({ sub: userId, role: "authenticated" });
   return db.transaction(async (tx) => {
