@@ -1,6 +1,7 @@
 import {
   date,
   index,
+  integer,
   pgEnum,
   pgPolicy,
   pgTable,
@@ -14,18 +15,14 @@ import { authenticatedRole } from "drizzle-orm/supabase";
 import { user } from "./auth-schema";
 import { defineRelations, sql } from "drizzle-orm";
 
-
-// The app user's id for this transaction 
 const currentUserId = sql`(select auth.jwt() ->> 'sub')`;
 
-// True when the current user has the admin role
 const isAdmin = sql`exists (
   select 1 from "user"
   where "user".id = ${currentUserId}
     and "user".role = 'admin'
 )`;
 
-// Enums 
 export const loanStatus = pgEnum("loan_status", [
   "active",
   "paid_off",
@@ -67,6 +64,10 @@ export const loanTable = pgTable(
       .references(() => loanSettings.loanSettingId, { onDelete: "restrict" }),
     givenAt: timestamp("given_at"),
     dueDate: timestamp("due_date"),
+    rolloverPeriodsApplied: integer("rollover_periods_applied")
+      .default(0)
+      .notNull(),
+    lastRolloverAt: timestamp("last_rollover_at"),
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),
@@ -76,13 +77,11 @@ export const loanTable = pgTable(
     }).notNull(),
   },
   (t) => [
-    // One open loan per user
     uniqueIndex("one_loan_per_user")
       .on(t.userId)
       .where(sql`${t.loanStatus} in ('active', 'defaulted', 'overdue')`),
     index("loans_user_id_idx").on(t.userId),
 
-    // Everyone signed in can see all loans
     pgPolicy("loans_select_all", {
       for: "select",
       to: authenticatedRole,
@@ -96,7 +95,6 @@ export const loanTable = pgTable(
         and ${t.loanStatus} = 'no active loan'
         and ${t.givenAt} is null`,
     }),
-    // Only admins can change loans. No delete policy, so deletes are denied.
     pgPolicy("loans_update_admin", {
       for: "update",
       to: authenticatedRole,
@@ -122,16 +120,35 @@ export const loanRequests = pgTable(
       .notNull(),
   },
   (t) => [
-    // Only one pending request per user
     uniqueIndex("one_loan_request_per_user")
       .on(t.userId)
       .where(sql`${t.loanRequestStatus} = 'pending'`),
 
-    // A user can only insert a request for themselves
+    pgPolicy("loan_requests_select_all", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`true`,
+    }),
+
     pgPolicy("loan_requests_insert_own", {
       for: "insert",
       to: authenticatedRole,
-      withCheck: sql`${t.userId} = ${currentUserId}`,
+      withCheck: sql`${t.userId} = ${currentUserId}
+        and ${t.loanRequestStatus} = 'pending'`,
+    }),
+
+    pgPolicy("loan_requests_cancel_own", {
+      for: "update",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${currentUserId} and ${t.loanRequestStatus} = 'pending'`,
+      withCheck: sql`${t.userId} = ${currentUserId} and ${t.loanRequestStatus} = 'cancelled'`,
+    }),
+
+    pgPolicy("loan_requests_update_admin", {
+      for: "update",
+      to: authenticatedRole,
+      using: isAdmin,
+      withCheck: isAdmin,
     }),
   ],
 );
@@ -151,7 +168,6 @@ export const repayments = pgTable(
   (t) => [
     index("repayments_loan_id_idx").on(t.loanId),
 
-    // See repayments of your own loan, or all if admin
     pgPolicy("repayments_select_own_or_admin", {
       for: "select",
       to: authenticatedRole,
@@ -216,12 +232,10 @@ export const savingsTable = pgTable(
       .notNull()
       .unique()
       .references(() => user.id, { onDelete: "cascade" }),
-    // The column in the DB is literally named "createdAt" (camelCase)
     createdAt: date("createdAt").defaultNow().notNull(),
     payout: numeric("payout", { precision: 12, scale: 2 }).default("0.00"),
   },
   (t) => [
-    // Read-only for users. Balance changes go through trusted server code.
     pgPolicy("savings_select_own_or_admin", {
       for: "select",
       to: authenticatedRole,
@@ -245,7 +259,6 @@ export const complaints = pgTable(
   },
   (t) => [
     index("complaints_user_id_idx").on(t.userId),
-    // Only one pending complaint per user
     uniqueIndex("one_complaint_per_user")
       .on(t.userId)
       .where(sql`${t.complaintsStatus} = 'pending'`),
@@ -255,7 +268,6 @@ export const complaints = pgTable(
       to: authenticatedRole,
       using: sql`${t.userId} = ${currentUserId} or ${isAdmin}`,
     }),
-    // File a complaint for yourself, with no response and a fresh status
     pgPolicy("complaints_insert_own", {
       for: "insert",
       to: authenticatedRole,
@@ -263,7 +275,6 @@ export const complaints = pgTable(
         and ${t.response} is null
         and ${t.complaintsStatus} in ('no active complaint', 'pending')`,
     }),
-    // Only admins respond to or change complaints
     pgPolicy("complaints_update_admin", {
       for: "update",
       to: authenticatedRole,
@@ -272,8 +283,6 @@ export const complaints = pgTable(
     }),
   ],
 );
-
-//relations
 
 export const relations = defineRelations(
   {
@@ -336,5 +345,4 @@ export const relations = defineRelations(
   }),
 );
 
-//export all
 export * from "./auth-schema";

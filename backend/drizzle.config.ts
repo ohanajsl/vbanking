@@ -6,6 +6,7 @@ export default defineConfig({
   verbose: true,
   out: "./drizzle",
   schema: "./src/db/schema.ts",
+  schemaFilter: ["public"],
   dbCredentials: {
     url: (
       globalThis as typeof globalThis & {
@@ -13,9 +14,4 @@ export default defineConfig({
       }
     ).process.env.DB!,
   },
-  entities: {
-    roles: {
-      provider: "supabase"
-    }
-  }
 });

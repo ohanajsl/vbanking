@@ -1,12 +1,11 @@
 import type { Request, Response } from "express"
 import { fromNodeHeaders } from "better-auth/node";
 import { auth } from "../lib/auth"
+import { getRequestSession } from "../lib/request-session";
 
 export async function changePassword(req: Request, res: Response) {
   try {
-    const session = await auth.api.getSession({
-      headers: fromNodeHeaders(req.headers)
-    })
+    const session = await getRequestSession(req);
     if (!session?.user?.id) {
       res.status(401).json({ success: false, message: "you are not signed in" })
       return
@@ -29,9 +28,7 @@ export async function changePassword(req: Request, res: Response) {
 
 export async function deleteAccount(req: Request, res: Response) {
   try {
-    const session = await auth.api.getSession({
-      headers: fromNodeHeaders(req.headers)
-    })
+    const session = await getRequestSession(req);
     if (!session?.user?.id) {
       res.status(401).json({ success: false, message: "you are not signed in" })
       return
@@ -40,7 +37,8 @@ export async function deleteAccount(req: Request, res: Response) {
     await auth.api.deleteUser({
       body: {
         password: password
-      }
+      },
+      headers: fromNodeHeaders(req.headers)
     })
     return res.status(200).json({ success: true, message: "account deleted successfully" })
   } catch (error) {
