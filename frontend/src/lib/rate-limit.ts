@@ -51,12 +51,20 @@ export function notifyRateLimit(message: string, retryAfterSeconds: number) {
 export function notifyRateLimitError(error: unknown, fallbackSeconds = 60) {
   const details = asRecord(error);
   const nestedError = asRecord(details?.error);
+  const response = asRecord(details?.response ?? nestedError?.response);
   const body = asRecord(
-    details?.body ?? details?.data ?? nestedError?.body ?? nestedError?.data,
+    details?.body ??
+      details?.data ??
+      response?.body ??
+      response?.data ??
+      nestedError?.body ??
+      nestedError?.data,
   );
   const status = Number(
     details?.statusCode ??
       details?.status ??
+      response?.statusCode ??
+      response?.status ??
       nestedError?.statusCode ??
       nestedError?.status ??
       body?.status,
@@ -65,7 +73,7 @@ export function notifyRateLimitError(error: unknown, fallbackSeconds = 60) {
     return false;
   }
 
-  const headers = (details?.headers ?? nestedError?.headers) as
+  const headers = (details?.headers ?? response?.headers ?? nestedError?.headers) as
     | { get?: (name: string) => string | null }
     | undefined;
   const message =
@@ -75,7 +83,9 @@ export function notifyRateLimitError(error: unknown, fallbackSeconds = 60) {
     "Too many requests. Please wait before trying again.";
   const retry =
     body?.retry ??
+    body?.retryAfterSeconds ??
     details?.retry ??
+    details?.retryAfterSeconds ??
     nestedError?.retry ??
     headers?.get?.("Retry-After");
 

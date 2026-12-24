@@ -34,7 +34,10 @@ export async function apiRequest<T>(endpoint: string, options: RequestInit = {})
   if (!response.ok) {
     if (response.status === 429) {
       const retryAfter = Number(
-        body?.retry ?? response.headers.get("Retry-After") ?? 180,
+        body?.retry ??
+          body?.retryAfterSeconds ??
+          response.headers.get("Retry-After") ??
+          180,
       );
       notifyRateLimit(
         typeof body?.message === "string"
