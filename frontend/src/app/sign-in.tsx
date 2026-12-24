@@ -95,7 +95,7 @@ export default function signUp() {
         className="flex-1"
         behavior={Platform.OS === "android" ? "padding" : "height"}
       >
-        <View className="flex-1 flex-col items-center justify-center px-5">
+        <View className="flex-1 flex-col items-center justify-center px-5 mb-5">
           <View>
             <Image
               source={require("../../assets/images/sign-in.png")}

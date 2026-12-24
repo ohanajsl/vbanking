@@ -1,5 +1,3 @@
-import { isAllowedOrigin } from "../lib/cors";
-
 interface RateLimitPolicy {
   bucket: "auth" | "global";
   limit: number;
@@ -50,7 +48,7 @@ function rateLimitResponse(
     "Retry-After": String(retryAfterSeconds),
   });
   const origin = request.headers.get("Origin");
-  if (origin && isAllowedOrigin(origin)) {
+  if (origin) {
     headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Access-Control-Allow-Credentials", "true");
     headers.set("Access-Control-Expose-Headers", "Retry-After");
