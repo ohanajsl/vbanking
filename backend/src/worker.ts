@@ -1,18 +1,16 @@
-import { httpServerHandler } from "cloudflare:node";
+import { handleAsNodeRequest } from "cloudflare:node";
 import app from "./app";
 import { maintainLoanRecords } from "./lib/loan-lifecycle";
 import { cloudflareRateLimit } from "./middleware/rate-limit";
 
-app.listen(3000);
+const serverPort = 3000;
+app.listen(serverPort);
 
 export { RateLimiter } from "./durable-objects/rate-limit";
 
-const nodeHandler = httpServerHandler({ port: 3000 });
-const nodeFetch = nodeHandler.fetch;
-type WorkerRequest = Parameters<NonNullable<typeof nodeHandler.fetch>>[0];
-if (!nodeFetch) {
-  throw new Error("Cloudflare Node.js HTTP handler does not expose fetch");
-}
+type WorkerRequest = Parameters<
+  NonNullable<ExportedHandler<Cloudflare.Env>["fetch"]>
+>[0];
 
 export default {
   async fetch(request: WorkerRequest, env: Cloudflare.Env, ctx: ExecutionContext) {
@@ -21,7 +19,7 @@ export default {
       return rateLimitResponse;
     }
 
-    return nodeFetch(request, env, ctx);
+    return handleAsNodeRequest(serverPort, request, env, ctx);
   },
   async scheduled(controller: ScheduledController) {
     try {
