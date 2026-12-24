@@ -12,19 +12,12 @@ import { adminRouter } from "./routes/admin.routes";
 import { userRouter } from "./routes/user.routes";
 import { authRouter } from "./routes/auth.routes";
 import userStatus from "./middleware/userStatus";
-import { isAllowedOrigin } from "./lib/cors";
+
 
 const app: Express = express();
 
 app.use(cors({
-  origin(origin, callback) {
-    if (!origin) {
-      callback(null, true)
-      return
-    }
-    const allowed = isAllowedOrigin(origin)
-    callback(allowed ? null : new Error("origin is not allowed"), allowed ? origin : false)
-  },
+  origin: "https://vbanking-web.om-enterprise.workers.dev",
   credentials: true,
 }))
 app.all("/api/auth/{*any}", toNodeHandler(auth));
