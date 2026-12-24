@@ -16,21 +16,22 @@ export const auth = betterAuth({
   }),
   socialProviders: googleClientId && googleClientSecret
     ? {
-        google: {
-          clientId: googleClientId,
-          clientSecret: googleClientSecret,
-          prompt: "select_account",
-        },
-      }
+      google: {
+        clientId: googleClientId,
+        clientSecret: googleClientSecret,
+        prompt: "select_account",
+      },
+    }
     : {},
   plugins: [expo(), admin({ defaultRole: "user" })],
   trustedOrigins: [
     "vbanking://", // expo scheme 
-    "http://192.168.1.154:8000", // API URL
-    "http://192.168.1.154:8081", // metro bundler / expo web on LAN
+    "https://vbanking-web.om-enterprise.workers.dev/sign-up",
+    "http://192.168.1.154:8000",
+    "http://192.168.1.154:8081",
     "http://localhost:5000",
     "http://localhost:8081",
-    "exp://192.168.1.154:8081", // Expo Go deep link origin
+    "exp://192.168.1.154:8081",
     "exp://localhost:8081",
     "http://192.168.1.154:5000",
     "exp://192.168.1.154:8081",
