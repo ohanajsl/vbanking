@@ -19,7 +19,7 @@ yarn-error.*
 .env
 .env.**
 .env*.local
-
+.dev.vars
 # typescript
 *.tsbuildinfo
 

@@ -3,8 +3,7 @@ import { expo } from "@better-auth/expo";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { db } from "../db/db";
 import { account, session, user, verification } from "../db/auth-schema";
-import { admin } from "better-auth/plugins"
-import "dotenv/config";
+import { admin } from "better-auth/plugins";
 
 const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
