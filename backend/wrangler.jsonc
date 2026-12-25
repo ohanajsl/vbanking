@@ -44,5 +44,6 @@
   ],
   "triggers": {
     "crons": ["0 * * * *"]
-  }
+  },
+  "upload_source_maps": true
 }
