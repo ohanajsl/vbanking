@@ -25,7 +25,7 @@ export const auth = betterAuth({
     : {},
   plugins: [expo(), admin({ defaultRole: "user" })],
   trustedOrigins: [
-    "vbanking://", // expo scheme 
+    "vbanking://*", // expo scheme 
     "https://vbanking-web.om-enterprise.workers.dev",
     "http://192.168.1.154:8000",
     "http://192.168.1.154:8081",
