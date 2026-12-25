@@ -22,6 +22,8 @@ yarn-error.*
 .dev.vars
 # typescript
 *.tsbuildinfo
+#.wrangler file
+.wrangler
 
 # build output
 dist/

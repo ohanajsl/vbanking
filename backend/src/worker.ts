@@ -1,9 +1,15 @@
 import { handleAsNodeRequest } from "cloudflare:node";
-import { maintainLoanRecords } from "./lib/loan-lifecycle";
 import { cloudflareRateLimit } from "./middleware/rate-limit";
 
 const serverPort = 3000;
-let appStarted = false;
+let appReady: Promise<void> | undefined;
+
+function startApp() {
+  appReady ??= import("./app").then(({ default: app }) => {
+    app.listen(serverPort);
+  });
+  return appReady;
+}
 
 export { RateLimiter } from "./durable-objects/rate-limit";
 
@@ -22,15 +28,13 @@ export default {
       process.env.DB = env.HYPERDRIVE.connectionString;
     }
 
-    if (!appStarted) {
-      const { default: app } = await import("./app");
-      app.listen(serverPort);
-      appStarted = true;
-    }
+    await startApp();
     return handleAsNodeRequest(serverPort, request, env, ctx);
   },
-  async scheduled(controller: ScheduledController) {
+  async scheduled(controller: ScheduledController, env: Cloudflare.Env) {
+    process.env.DB = env.HYPERDRIVE.connectionString;
     try {
+      const { maintainLoanRecords } = await import("./lib/loan-lifecycle");
       const updatedCount = await maintainLoanRecords(
         undefined,
         new Date(controller.scheduledTime),

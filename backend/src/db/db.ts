@@ -7,7 +7,8 @@ if (!connection) {
 }
 const pool = new pg.Pool({
   connectionString: connection,
-  max: 5,
+  max: 50,
+  maxUses: 1,
   idleTimeoutMillis: 20_000,
   connectionTimeoutMillis: 10_000,
 });
