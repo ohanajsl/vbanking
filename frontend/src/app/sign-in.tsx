@@ -18,7 +18,7 @@ import { authClient } from "@/lib/auth-client";
 import { CircleAlert } from "lucide-react-native";
 import { notifyRateLimitError } from "@/lib/rate-limit";
 
-export default function signUp() {
+export default function SignIn() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState({ email: "", password: "" });

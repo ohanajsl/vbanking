@@ -1,6 +1,9 @@
 import { Platform } from "react-native";
 
+const configuredApiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+
 export const API_BASE_URL =
-  Platform.OS === "web" && __DEV__
+  configuredApiUrl?.replace(/\/+$/, "") ||
+  (Platform.OS === "web" && __DEV__
     ? "http://localhost:8000"
-    : process.env.EXPO_PUBLIC_API_URL || "http://localhost:8000";
+    : "https://vbanking-api.om-enterprise.workers.dev");

@@ -17,7 +17,23 @@ import userStatus from "./middleware/userStatus";
 const app: Express = express();
 
 app.use(cors({
-  origin: "https://vbanking-web.om-enterprise.workers.dev",
+  origin(origin, callback) {
+    if (!origin) {
+      callback(null, true);
+      return;
+    }
+
+    const allowedOrigins = new Set([
+      "https://vbanking-web.om-enterprise.workers.dev",
+      "http://localhost:8081",
+      "http://localhost:8082",
+      "http://127.0.0.1:8081",
+      "http://127.0.0.1:8082",
+      "http://192.168.1.154:8081",
+    ]);
+
+    callback(null, allowedOrigins.has(origin));
+  },
   credentials: true,
 }))
 app.all("/api/auth/{*any}", toNodeHandler(auth));
