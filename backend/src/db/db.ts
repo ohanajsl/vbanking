@@ -1,16 +1,15 @@
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { drizzle } from "drizzle-orm/node-postgres";
+import pg from "pg";
 
 const connection = process.env.DB;
 if (!connection) {
   throw new Error("Database connection string (DB) is missing");
 }
-const client = postgres(connection, {
-  prepare: false,
-  max: 1,
-  connect_timeout: 10,
-  idle_timeout: 20,
-  ssl: "require",
+const pool = new pg.Pool({
+  connectionString: connection,
+  max: 5,
+  idleTimeoutMillis: 20_000,
+  connectionTimeoutMillis: 10_000,
 });
 
-export const db = drizzle({ client });
+export const db = drizzle({ client: pool });

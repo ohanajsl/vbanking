@@ -36,6 +36,12 @@
       "storage": "sqlite"
     }
   },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "160e709f8f354619a029bee99b1bf3ee"
+    }
+  ],
   "triggers": {
     "crons": ["0 * * * *"]
   }

@@ -1,10 +1,9 @@
 import { handleAsNodeRequest } from "cloudflare:node";
-import app from "./app";
 import { maintainLoanRecords } from "./lib/loan-lifecycle";
 import { cloudflareRateLimit } from "./middleware/rate-limit";
 
 const serverPort = 3000;
-app.listen(serverPort);
+let appStarted = false;
 
 export { RateLimiter } from "./durable-objects/rate-limit";
 
@@ -19,6 +18,15 @@ export default {
       return rateLimitResponse;
     }
 
+    if (env.HYPERDRIVE) {
+      process.env.DB = env.HYPERDRIVE.connectionString;
+    }
+
+    if (!appStarted) {
+      const { default: app } = await import("./app");
+      app.listen(serverPort);
+      appStarted = true;
+    }
     return handleAsNodeRequest(serverPort, request, env, ctx);
   },
   async scheduled(controller: ScheduledController) {
