@@ -301,6 +301,16 @@ export async function createComplaint(req: Request, res: Response) {
       res.status(400).json({ success: false, message: "message body must include text and cannot be empty" })
       return
     }
+    const [pending] = await withUser(session.user.id, (tx) =>
+      tx.select({ id: complaints.complaintId })
+        .from(complaints)
+        .where(and(eq(complaints.userId, session.user.id), eq(complaints.complaintsStatus, "pending")))
+        .limit(1)
+    )
+    if (pending) {
+      res.status(409).json({ success: false, message: "you already have a pending complaint" })
+      return
+    }
     const created = await withUser(session.user.id, async (tx) => {
       const [row] = await tx.insert(complaints).values({
         userId: session.user.id,
