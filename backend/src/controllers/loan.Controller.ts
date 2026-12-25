@@ -304,7 +304,8 @@ export async function createComplaint(req: Request, res: Response) {
     const created = await withUser(session.user.id, async (tx) => {
       const [row] = await tx.insert(complaints).values({
         userId: session.user.id,
-        message: complaintMessage
+        message: complaintMessage,
+        complaintsStatus: "pending"
       }).returning()
       return row
     })
