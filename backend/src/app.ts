@@ -32,7 +32,7 @@ app.use(cors({
       "http://192.168.1.154:8081",
     ]);
 
-    callback(null, allowedOrigins.has(origin));
+    callback(null, allowedOrigins.has(origin) ? origin : false);
   },
   credentials: true,
 }))
