@@ -1,5 +1,6 @@
 import { View, Text, KeyboardAvoidingView, Platform } from "react-native";
-import React, { useState } from "react";
+import { useState } from "react";
+import * as linking from "expo-linking"
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   Card,
@@ -70,7 +71,7 @@ export default function SignIn() {
       setLoading(true);
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/(tabs)",
+        callbackURL: linking.createURL("/"),
       });
       if (error) {
         if (!notifyRateLimitError(error)) {
