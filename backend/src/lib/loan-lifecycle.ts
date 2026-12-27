@@ -37,7 +37,7 @@ export async function maintainLoanRecords(userId?: string, now = new Date()) {
       }
 
       if (amountToCents(balance) <= 0n) {
-        loanStatus = "paid_off";
+        loanStatus = "paid off";
       } else if (loan.givenAt) {
         const periodsDue = rolloverPeriodsDue(loan.principal, loan.givenAt, now);
         const unappliedPeriods = Math.max(

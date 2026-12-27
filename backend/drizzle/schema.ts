@@ -46,7 +46,7 @@ export const equalityOpInRealtime = realtime.enum("equality_op", ["eq", "neq", "
 export const complaintStatus = pgEnum("complaint_status", ["pending", "resolved", "rejected", "no active complaint"])
 export const repaymentsStatus = pgEnum("repayments_status", ["none", "no payment", "paid", "completed"])
 export const loanRequestStatus = pgEnum("loan_request_status", ["approved", "rejected", "pending", "no active request", "cancelled"])
-export const loanStatus = pgEnum("loan_status", ["active", "paid_off", "overdue", "no active loan", "defaulted"])
+export const loanStatus = pgEnum("loan_status", ["active", "paid off", "overdue", "no active loan", "defaulted"])
 
 
 export const auditLogEntriesInAuth = auth.table.withRLS("audit_log_entries", {

@@ -25,7 +25,7 @@ const isAdmin = sql`exists (
 
 export const loanStatus = pgEnum("loan_status", [
   "active",
-  "paid_off",
+  "paid off",
   "overdue",
   "no active loan",
   "defaulted",

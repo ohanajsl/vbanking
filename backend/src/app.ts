@@ -8,7 +8,6 @@ import cors from "cors"
 import { auth } from "./lib/auth";
 import { toNodeHandler } from "better-auth/node";
 import { globalErrorHandler } from "./middleware/errorHandler";
-import { adminRouter } from "./routes/admin.routes";
 import { userRouter } from "./routes/user.routes";
 import { authRouter } from "./routes/auth.routes";
 import userStatus from "./middleware/userStatus";
@@ -39,7 +38,6 @@ app.use(cors({
 app.all("/api/auth/{*any}", toNodeHandler(auth));
 app.use(json());
 app.use(userStatus)
-app.use("/api/admin", adminRouter)
 app.use("/api/main", userRouter)
 app.use("/api/account", authRouter)
 
