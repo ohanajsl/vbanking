@@ -29,6 +29,9 @@
     "express": "^5.3.0",
     "pg": "^8.23.1",
     "postgres": "^3.4.9",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-email": "^6.11.23",
     "tsx": "^4.23.15",
     "zod": "^4.6.6"
   },
@@ -36,6 +39,8 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.5",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
     "drizzle-kit": "^1.0.0-rc.4",
     "typescript": "^7.0.2",
     "wrangler": "^4.177.0"
