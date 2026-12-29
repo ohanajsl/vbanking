@@ -1,5 +1,4 @@
 import { View, Text, useWindowDimensions } from "react-native";
-import React from "react";
 import { MoveUpRight } from "lucide-react-native";
 import { LineChart } from "react-native-gifted-charts";
 import { THEME } from "@/lib/theme";

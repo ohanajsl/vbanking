@@ -3,7 +3,7 @@ import { auth } from "../lib/auth";
 import { fromNodeHeaders } from "better-auth/node";
 import { withUser } from "../db/with-user";
 import { complaints, loanSettings, loanTable, repayments, savingsTable, loanRequests } from "../db/schema";
-import { eq, and, sum, inArray } from "drizzle-orm"
+import { eq, and, sum, inArray, sql, gte } from "drizzle-orm"
 import { calculatePayout } from "../lib/payout";
 import { db } from "../db/db";
 import { z } from "zod";
@@ -53,7 +53,7 @@ export async function allLoans(req: Request, res: Response) {
       res.status(401).json({ success: false, message: "you are not signed in" })
       return
     }
-    const [totalLoans] = await db.select({ total: sum(loanTable.balance) }).from(loanTable)
+    const [totalLoans] = await db.select({ total: sum(loanTable.balance) }).from(loanTable).where(gte(loanTable.givenAt, sql`now() - interval '6 months'`))
     const total = totalLoans?.total ?? "0.00"
     return res.status(200).json({ success: true, message: "success", data: total })
   } catch (error) {
@@ -242,12 +242,10 @@ export async function getDashboardSummary(req: Request, res: Response) {
 
     const [allSavings, savingsByUser] = await Promise.all([
       db.select({ total: sum(savingsTable.savings) }).from(savingsTable),
-      db
-        .select({
-          userId: savingsTable.userId,
-          total: sum(savingsTable.savings),
-        })
-        .from(savingsTable)
+      db.select({
+        userId: savingsTable.userId,
+        total: sum(savingsTable.savings),
+      }).from(savingsTable)
         .groupBy(savingsTable.userId),
     ]);
     const payout = calculatePayout(savingsByUser).find(
@@ -361,7 +359,7 @@ export async function getGroupStatistics(req: Request, res: Response) {
         principal: loanTable.principal,
         balance: loanTable.balance,
         dueDate: loanTable.dueDate,
-      }).from(loanTable).where(inArray(loanTable.loanStatus, ["active", "defaulted", "overdue"])),
+      }).from(loanTable).where(and(inArray(loanTable.loanStatus, ["active", "defaulted", "overdue"]), gte(loanTable.givenAt, sql`now() - interval '6 months'`))),
     ])
 
     const payouts = calculatePayout(savings.map((row) => ({

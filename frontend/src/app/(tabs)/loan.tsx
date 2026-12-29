@@ -147,7 +147,7 @@ export default function LoanScreen() {
                     </View>
                   </View>
 
-                  <View className="rounded-2xl border border-border bg-card p-5 lg:w-96">
+                  <View className="rounded-2xl border border-border bg-card p-5 lg:p-10 lg:w-96">
                     <ReusableChart data={loanData} title="Loan overview" summary="Live" />
                     <View className="mt-5 gap-3">
                       <View className="flex-row items-center justify-between rounded-xl bg-secondary px-4 py-3">
